@@ -19,3 +19,19 @@ updates:
       github-actions:
         patterns:
           - "*"
+
+  # Python packages are only used by the tests, and follow the Home Assistant
+  # version each requirements file tests against: it requires one exact aiohttp, and
+  # pytest-homeassistant-custom-component one exact Home Assistant. Raising either
+  # alone cannot install, so these move by hand, together. The limit of 0 turns off
+  # weekly version updates; security updates for other packages still arrive.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "ci"
+    ignore:
+      - dependency-name: "aiohttp"
+      - dependency-name: "homeassistant"
