@@ -404,6 +404,7 @@ async def test_an_enabled_energy_missing_from_the_account_is_logged(
         await coordinator._async_update_data()
 
     assert "electricity is enabled" in caplog.text
+    assert TEST_ACCOUNT not in caplog.text
 
 
 def test_schedule_registers_one_refresh_per_poll_hour(hass):

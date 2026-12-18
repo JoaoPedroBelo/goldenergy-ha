@@ -220,7 +220,8 @@ integration connects to. It is not covered by this project's MIT licence.
 Your **customer number/NIF** and **password** are stored only in your local Home
 Assistant config entry and are sent solely to `goldenergy.pt`. The account
 payloads also carry your NIF, IBAN, phone and e-mail: these are never logged and
-never exposed as entity state.
+never exposed as entity state. The integration's own log messages leave out the
+billing account number too.
 
 Two identifiers *are* surfaced locally, by design: the gas **CUI** and the meter
 serial as sensor attributes, the **billing account number** as the device serial

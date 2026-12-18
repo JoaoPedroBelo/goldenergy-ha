@@ -63,7 +63,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # an options edit by reloading the entry.
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
 
-    _LOGGER.info("Goldenergy setup complete for %s", coordinator.billing_account)
+    _LOGGER.info("Goldenergy setup complete")
     return True
 
 
