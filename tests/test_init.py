@@ -13,6 +13,7 @@ thread, and ``hass.async_block_till_done()`` does not flush that queue.
 """
 
 from datetime import date, timedelta
+import logging
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.config_entries import ConfigEntryState
@@ -136,6 +137,22 @@ async def test_entry_loads(hass, mock_client):
 
     assert entry.state is ConfigEntryState.LOADED
     assert DOMAIN in hass.data
+
+
+async def test_the_account_number_is_never_logged(hass, mock_client, caplog):
+    """Logs get pasted into bug reports, even at debug level."""
+    caplog.set_level(logging.DEBUG, logger="custom_components.goldenergy")
+    await setup_entry(hass)
+
+    messages = [
+        record.getMessage()
+        for record in caplog.records
+        if record.name.startswith("custom_components.goldenergy")
+    ]
+    assert any("setup complete" in message for message in messages)
+    assert any("point(s) into" in message for message in messages)
+    assert any("invoice cost point(s)" in message for message in messages)
+    assert not [m for m in messages if TEST_ACCOUNT.lower() in m.lower()]
 
 
 async def test_both_energies_create_every_entity(hass, mock_client):

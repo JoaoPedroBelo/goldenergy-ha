@@ -259,7 +259,9 @@ async def _async_rewrite_index_series(
     ]
     if fresh:
         async_add_external_statistics(hass, _metadata(statistic_id, name, unit), fresh)
-    _LOGGER.debug("Imported %d point(s) into %s", len(fresh), statistic_id)
+    # The name, not the id: the id carries the billing account number, and logs get
+    # pasted into bug reports.
+    _LOGGER.debug("Imported %d point(s) into %s", len(fresh), name)
     return stored, fresh
 
 
@@ -315,10 +317,9 @@ async def _async_import_cost_series(
         statistics,
     )
     _LOGGER.debug(
-        "Imported %d invoice cost point(s) up to %s for %s",
+        "Imported %d invoice cost point(s) up to %s",
         len(points),
         points[-1]["iso"],
-        account,
     )
 
 

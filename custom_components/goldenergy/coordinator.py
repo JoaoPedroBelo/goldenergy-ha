@@ -164,9 +164,8 @@ class GoldenergyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         data = self._normalise(raw, dt_util.now().date(), self.conversion_factor)
         for energy in self.energies - set(data[DATA_SERVICES]):
             _LOGGER.warning(
-                "%s is enabled but billing account %s has no such supply",
+                "%s is enabled but the billing account has no such supply",
                 energy,
-                self.billing_account,
             )
         await self._async_import_statistics(data)
         return data
