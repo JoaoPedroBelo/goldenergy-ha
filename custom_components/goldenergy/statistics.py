@@ -259,9 +259,9 @@ async def _async_rewrite_index_series(
     ]
     if fresh:
         async_add_external_statistics(hass, _metadata(statistic_id, name, unit), fresh)
-    # The name, not the id: the id carries the billing account number, and logs get
-    # pasted into bug reports.
-    _LOGGER.debug("Imported %d point(s) into %s", len(fresh), name)
+    # The unit, not the series id or name: both carry the billing account number,
+    # and logs get pasted into bug reports.
+    _LOGGER.debug("Imported %d meter point(s) in %s", len(fresh), unit)
     return stored, fresh
 
 

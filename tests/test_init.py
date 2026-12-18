@@ -150,7 +150,7 @@ async def test_the_account_number_is_never_logged(hass, mock_client, caplog):
         if record.name.startswith("custom_components.goldenergy")
     ]
     assert any("setup complete" in message for message in messages)
-    assert any("point(s) into" in message for message in messages)
+    assert any("meter point(s)" in message for message in messages)
     assert any("invoice cost point(s)" in message for message in messages)
     assert not [m for m in messages if TEST_ACCOUNT.lower() in m.lower()]
 
