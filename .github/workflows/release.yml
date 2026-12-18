@@ -7,8 +7,9 @@ on:
   # Started by publish.yml on the tag it creates.
   workflow_dispatch:
 
+# Only the job that publishes may write; the others install and run packages.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   validate:
@@ -86,6 +87,8 @@ jobs:
     name: Create GitHub Release
     runs-on: ubuntu-latest
     needs: [validate, test]
+    permissions:
+      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
