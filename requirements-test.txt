@@ -13,20 +13,20 @@
 # To bump: raise pytest-homeassistant-custom-component, let it pull its matching
 # homeassistant, and run the suite. `validate.yml` runs daily against current
 # HACS/hassfest, so drift there is still caught without pinning it here.
-pytest-homeassistant-custom-component==0.13.205
-homeassistant==2025.1.4
+pytest-homeassistant-custom-component==0.13.375
+homeassistant==2026.10.4
 
 # IANA zones incl. legacy links (US/Pacific, used by the HA test fixture);
 # Ubuntu 26.04 runners no longer ship them in the system tzdata
 tzdata>=2024.1
 
 # Integration dependencies
-aiohttp==3.11.11
+aiohttp==3.14.5
 aioresponses==0.7.9
 
 # Recorder dependencies. pytest-homeassistant-custom-component does not pull these
 # in, but tests/test_init.py needs a working recorder to assert the long-term
 # statistics are actually imported. Without them that whole module errors out.
 psutil-home-assistant==0.0.1
-SQLAlchemy==2.0.36
-fnv-hash-fast==1.0.2
+SQLAlchemy==2.0.54
+fnv-hash-fast==2.0.3

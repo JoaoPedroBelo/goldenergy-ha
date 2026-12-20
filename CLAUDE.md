@@ -83,7 +83,7 @@ Prefer the project venvs directly:
 .venv/bin/ruff format custom_components/ tests/ scripts/   # format
 .venv/bin/mypy custom_components/goldenergy        # types (advisory in CI)
 .venv/bin/pytest tests/ -q                         # tests, HA 2024.3 / py3.11
-.venv-ci/bin/pytest tests/ -q                      # tests, HA 2025.1 / py3.12
+.venv-ci/bin/pytest tests/ -q                      # tests, HA 2026.10 / py3.14
 ```
 
 Or via Make: `make lint`, `make format`, `make test`, `make coverage`, `make check`, `make brand`.
@@ -92,7 +92,7 @@ Test dependencies are **pinned**, in two sets:
 
 | File | Home Assistant | Python | Why |
 |------|----------------|--------|-----|
-| `requirements-test.txt` | 2025.1.4 | 3.12 | what users run |
+| `requirements-test.txt` | 2026.10.4 | 3.14 | what users run |
 | `requirements-test-min.txt` | 2024.3.3 | 3.11 | proves the floor in `hacs.json` |
 
 CI runs both. Never loosen them back to `>=`. Installing `requirements-test.txt`

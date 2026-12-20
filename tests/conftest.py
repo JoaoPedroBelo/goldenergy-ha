@@ -11,9 +11,11 @@ from the front end's field names instead, so treat them as assumptions:
 """
 
 import asyncio
-from unittest.mock import AsyncMock, MagicMock
+import inspect
+from unittest.mock import AsyncMock, MagicMock, Mock
 
 import aiohttp
+from aioresponses import core as aioresponses_core
 import pytest
 
 from custom_components.goldenergy.const import (
@@ -24,6 +26,21 @@ from custom_components.goldenergy.const import (
     CONF_PASSWORD,
     CONF_USERNAME,
 )
+
+
+class _MockedClientResponse(aiohttp.ClientResponse):
+    """A response that ``aioresponses`` can build on aiohttp 3.14 and later."""
+
+    def __init__(self, *args, **kwargs) -> None:
+        """Fill in the argument ``aioresponses`` does not pass."""
+        kwargs.setdefault("stream_writer", Mock(output_size=0))
+        super().__init__(*args, **kwargs)
+
+
+# aiohttp 3.14 made ``stream_writer`` a required argument of ``ClientResponse`` and
+# aioresponses 0.7.9, the latest, does not pass it. Remove this once it does.
+if "stream_writer" in inspect.signature(aiohttp.ClientResponse).parameters:
+    aioresponses_core.ClientResponse = _MockedClientResponse
 
 
 @pytest.fixture(autouse=True, scope="session")
