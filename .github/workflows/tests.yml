@@ -59,8 +59,8 @@ jobs:
             python-version: "3.11"
             requirements: requirements-test-min.txt
             coverage: false
-          - label: "2025.1 (current)"
-            python-version: "3.12"
+          - label: "2026.10 (current)"
+            python-version: "3.14"
             requirements: requirements-test.txt
             coverage: true
 

@@ -4,7 +4,7 @@
 # verified fact rather than a guess: CI runs the whole suite against it as well as
 # against the current version in requirements-test.txt.
 #
-# Home Assistant 2024.3 still supports Python 3.11; 2025.1 requires 3.12+, which is
+# Home Assistant 2024.3 still supports Python 3.11; 2026.10 requires 3.14, which is
 # why the two CI jobs differ in interpreter as well as in Home Assistant.
 #
 # As in requirements-test.txt, the pytest family is left to
