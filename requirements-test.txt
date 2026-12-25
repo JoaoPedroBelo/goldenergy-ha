@@ -20,6 +20,12 @@ homeassistant==2026.10.4
 # Ubuntu 26.04 runners no longer ship them in the system tzdata
 tzdata>=2024.1
 
+# home-assistant-bluetooth asks for any habluetooth, and habluetooth 10 dropped
+# what the pytest-homeassistant-custom-component plugin patches, so every test
+# errors at setup. Pinned to the version Home Assistant itself ships
+# (package_constraints.txt); move it together with homeassistant.
+habluetooth==7.1.2
+
 # Integration dependencies
 aiohttp==3.14.5
 aioresponses==0.7.9
