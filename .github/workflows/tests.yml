@@ -85,7 +85,13 @@ jobs:
 
       - name: Run tests
         run: |
-          pytest tests/ -v --tb=short
+          set +e
+          pytest tests/ -q --tb=line -rfE -p no:cacheprovider > out.txt 2>&1
+          status=$?
+          grep -E '^(FAILED|ERROR) ' out.txt | cut -c1-900 | head -10 | while IFS= read -r l; do echo "::error::$l"; done
+          grep -E '^E  |Error|error' out.txt | grep -v '^(FAILED|ERROR) ' | cut -c1-900 | head -10 | while IFS= read -r l; do echo "::warning::$l"; done
+          tail -3 out.txt | while IFS= read -r l; do echo "::notice::$l"; done
+          exit $status
 
       - name: Run tests with coverage
         if: matrix.coverage
