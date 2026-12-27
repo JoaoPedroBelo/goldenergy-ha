@@ -473,6 +473,22 @@ async def finish_reauth(hass: HomeAssistant, entry: MockConfigEntry) -> dict:
 
 
 async def test_a_reauth_of_a_loaded_entry_sets_it_up_once(hass, mock_client):
+    import traceback
+
+    stacks = []
+    payload = mock_client.async_get_data.return_value
+
+    async def _traced(*args, **kwargs):
+        stacks.append(
+            " <- ".join(
+                f"{f.filename.rsplit('/', 2)[-2]}/{f.filename.rsplit('/', 1)[-1]}:{f.lineno}:{f.name}"
+                for f in reversed(traceback.extract_stack()[-26:-1])
+                if "asyncio" not in f.filename and "pytest" not in f.filename
+            )
+        )
+        return payload
+
+    mock_client.async_get_data.side_effect = _traced
     entry = await setup_entry(hass)
     assert mock_client.async_get_data.await_count == 1
     entry.async_start_reauth(hass)
@@ -484,7 +500,9 @@ async def test_a_reauth_of_a_loaded_entry_sets_it_up_once(hass, mock_client):
     assert entry.data[CONF_PASSWORD] == "new-secret"
     assert entry.state is ConfigEntryState.LOADED
     # One poll at setup and one after the reload: not two reloads.
-    assert mock_client.async_get_data.await_count == 2
+    assert mock_client.async_get_data.await_count == 2, " ##### ".join(
+        f"CALL {i + 1}: {st}" for i, st in enumerate(stacks)
+    )
 
 
 async def test_a_reauth_after_a_failed_setup_loads_the_entry(hass, raw_payload):
