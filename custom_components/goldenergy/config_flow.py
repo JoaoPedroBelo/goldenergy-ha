@@ -16,7 +16,7 @@ import re
 from typing import Any, TypeVar
 
 from homeassistant import config_entries
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.selector import (
@@ -315,7 +315,13 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     self._reauth_entry,
                     data={**self._reauth_entry.data, **self._creds},
                 )
-                await self.hass.config_entries.async_reload(self._reauth_entry.entry_id)
+                # A loaded entry is reloaded by its own update listener (see
+                # ``__init__``); reloading here as well would set it up twice. An
+                # entry whose setup failed has no listener, so reload it here.
+                if self._reauth_entry.state is not ConfigEntryState.LOADED:
+                    await self.hass.config_entries.async_reload(
+                        self._reauth_entry.entry_id
+                    )
                 return self.async_abort(reason="reauth_successful")
 
         return self.async_show_form(
