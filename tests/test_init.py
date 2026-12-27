@@ -453,8 +453,13 @@ async def test_bad_credentials_at_setup_trigger_reauth(hass):
     assert [f["context"]["source"] for f in flows] == ["reauth"]
 
 
-async def finish_reauth(hass: HomeAssistant, entry: MockConfigEntry) -> dict:
-    """Run the reauth flow of ``entry`` to the end with a new password."""
+NEW_PASSWORD = "new-secret"
+
+
+async def finish_reauth(
+    hass: HomeAssistant, entry: MockConfigEntry, password: str | None = None
+) -> dict:
+    """Run the reauth flow of ``entry`` to the end, with a new password by default."""
     flow = next(
         f
         for f in hass.config_entries.flow.async_progress()
@@ -466,7 +471,7 @@ async def finish_reauth(hass: HomeAssistant, entry: MockConfigEntry) -> dict:
         validating.return_value.async_login = AsyncMock()
         validating.return_value.close = AsyncMock()
         result = await hass.config_entries.flow.async_configure(
-            flow["flow_id"], {CONF_PASSWORD: "new-secret"}
+            flow["flow_id"], {CONF_PASSWORD: password or NEW_PASSWORD}
         )
     await hass.async_block_till_done()
     return result
@@ -481,9 +486,21 @@ async def test_a_reauth_of_a_loaded_entry_sets_it_up_once(hass, mock_client):
     result = await finish_reauth(hass, entry)
 
     assert result["reason"] == "reauth_successful"
-    assert entry.data[CONF_PASSWORD] == "new-secret"
+    assert entry.data[CONF_PASSWORD] == NEW_PASSWORD
     assert entry.state is ConfigEntryState.LOADED
     # One poll at setup and one after the reload: not two reloads.
+    assert mock_client.async_get_data.await_count == 2
+
+
+async def test_a_reauth_with_the_same_password_still_reloads(hass, mock_client):
+    entry = await setup_entry(hass)
+    entry.async_start_reauth(hass)
+    await hass.async_block_till_done()
+
+    result = await finish_reauth(hass, entry, password=entry.data[CONF_PASSWORD])
+
+    assert result["reason"] == "reauth_successful"
+    assert entry.state is ConfigEntryState.LOADED
     assert mock_client.async_get_data.await_count == 2
 
 

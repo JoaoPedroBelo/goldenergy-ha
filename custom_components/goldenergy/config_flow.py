@@ -312,18 +312,17 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             await self._async_call(errors, lambda client: client.async_login())
             if not errors:
                 # A loaded entry is reloaded by its own update listener (see
-                # ``__init__``); reloading here as well would set it up twice. An
-                # entry whose setup failed has no listener, so reload it here.
+                # ``__init__``) when its data changes; reloading here as well would
+                # set it up twice. An entry whose setup failed has no listener, and
+                # an unchanged password calls no listener, so reload those here.
                 # Read the state first: newer cores start the listener's reload
                 # inside async_update_entry, so the entry is no longer loaded after.
-                reloaded_by_listener = (
-                    self._reauth_entry.state is ConfigEntryState.LOADED
-                )
-                self.hass.config_entries.async_update_entry(
+                was_loaded = self._reauth_entry.state is ConfigEntryState.LOADED
+                changed = self.hass.config_entries.async_update_entry(
                     self._reauth_entry,
                     data={**self._reauth_entry.data, **self._creds},
                 )
-                if not reloaded_by_listener:
+                if not (was_loaded and changed):
                     await self.hass.config_entries.async_reload(
                         self._reauth_entry.entry_id
                     )
